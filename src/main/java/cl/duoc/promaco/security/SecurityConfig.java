@@ -49,24 +49,27 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // Público: login, registro y Swagger
-                        .requestMatchers("/api/auth/login", "/api/auth/registro").permitAll()
+                        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/registro").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/error").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // Catálogo: cualquiera puede VER productos y categorías...
-                        .requestMatchers(HttpMethod.GET, "/api/productos/criticos").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/productos/criticos").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/productos/**", "/api/v1/categorias/**").permitAll()
                         // ...pero solo el ADMIN puede crear, editar o eliminar
-                        .requestMatchers("/api/productos/**", "/api/categorias/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/productos/**", "/api/v1/categorias/**").hasRole("ADMIN")
 
                         // Compras: hay que iniciar sesión (cliente o admin)
-                        .requestMatchers(HttpMethod.POST, "/api/ordenes").hasAnyRole("CLIENTE", "ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/ordenes/mias").hasAnyRole("CLIENTE", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/ordenes").hasAnyRole("CLIENTE", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/ordenes/mias").hasAnyRole("CLIENTE", "ADMIN")
 
-                        // Panel de administración
-                        .requestMatchers("/api/ordenes/**", "/api/usuarios/**", "/api/reportes/**").hasRole("ADMIN")
+                        // VENDEDOR: puede ver la lista de órdenes y su detalle (además del catálogo, que es público)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/ordenes", "/api/v1/ordenes/*").hasAnyRole("ADMIN", "VENDEDOR")
 
-                        // Todo lo demás (ej: /api/auth/me, /api/auth/renovar) requiere token
+                        // Panel de administración: todo lo demás es solo del ADMIN
+                        .requestMatchers("/api/v1/ordenes/**", "/api/v1/usuarios/**", "/api/v1/reportes/**").hasRole("ADMIN")
+
+                        // Todo lo demás (ej: /api/v1/auth/me, /api/v1/auth/renovar) requiere token
                         .anyRequest().authenticated())
                 // Respuestas JSON cuando falta el token (401) o falta el rol (403)
                 .exceptionHandling(errores -> errores

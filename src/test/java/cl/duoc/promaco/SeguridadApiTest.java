@@ -32,7 +32,7 @@ class SeguridadApiTest {
             """;
 
     private String token(String correo, String clave) throws Exception {
-        String respuesta = mvc.perform(post("/api/auth/login")
+        String respuesta = mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"correo\":\"" + correo + "\",\"clave\":\"" + clave + "\"}"))
                 .andExpect(status().isOk())
@@ -43,14 +43,14 @@ class SeguridadApiTest {
 
     @Test
     void elCatalogoEsPublico() throws Exception {
-        mvc.perform(get("/api/productos"))
+        mvc.perform(get("/api/v1/productos"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].codigo").value("CEM-001"));
     }
 
     @Test
     void loginCorrectoDevuelveTokenYUsuarioSinClave() throws Exception {
-        mvc.perform(post("/api/auth/login")
+        mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"correo\":\"mathias@duoc.cl\",\"clave\":\"admin123\"}"))
                 .andExpect(status().isOk())
@@ -61,7 +61,7 @@ class SeguridadApiTest {
 
     @Test
     void loginConClaveIncorrectaResponde401() throws Exception {
-        mvc.perform(post("/api/auth/login")
+        mvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"correo\":\"mathias@duoc.cl\",\"clave\":\"mala\"}"))
                 .andExpect(status().isUnauthorized());
@@ -69,14 +69,14 @@ class SeguridadApiTest {
 
     @Test
     void crearProductoSinTokenResponde401() throws Exception {
-        mvc.perform(post("/api/productos").contentType(MediaType.APPLICATION_JSON).content(PRODUCTO_NUEVO))
+        mvc.perform(post("/api/v1/productos").contentType(MediaType.APPLICATION_JSON).content(PRODUCTO_NUEVO))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void unClienteNoPuedeCrearProductos403() throws Exception {
         String token = token("cliente@gmail.com", "cliente1");
-        mvc.perform(post("/api/productos")
+        mvc.perform(post("/api/v1/productos")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON).content(PRODUCTO_NUEVO))
                 .andExpect(status().isForbidden());
@@ -85,7 +85,7 @@ class SeguridadApiTest {
     @Test
     void unAdminSiPuedeCrearProductos() throws Exception {
         String token = token("mathias@duoc.cl", "admin123");
-        mvc.perform(post("/api/productos")
+        mvc.perform(post("/api/v1/productos")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON).content(PRODUCTO_NUEVO))
                 .andExpect(status().isCreated())
@@ -96,14 +96,48 @@ class SeguridadApiTest {
     @Test
     void unTokenAlteradoResponde401() throws Exception {
         String token = token("cliente@gmail.com", "cliente1") + "x";
-        mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+        mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void unClienteNoPuedeVerLosUsuarios403() throws Exception {
         String token = token("cliente@gmail.com", "cliente1");
-        mvc.perform(get("/api/usuarios").header("Authorization", "Bearer " + token))
+        mvc.perform(get("/api/v1/usuarios").header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void unVendedorPuedeVerLasOrdenes200() throws Exception {
+        String token = token("vendedor@duoc.cl", "vende123");
+        mvc.perform(get("/api/v1/ordenes").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void unVendedorNoPuedeCrearProductos403() throws Exception {
+        String token = token("vendedor@duoc.cl", "vende123");
+        mvc.perform(post("/api/v1/productos")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON).content(PRODUCTO_NUEVO))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void unVendedorNoPuedeVerLosUsuarios403() throws Exception {
+        String token = token("vendedor@duoc.cl", "vende123");
+        mvc.perform(get("/api/v1/usuarios").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void elRegistroRechazaUnRunConDigitoVerificadorIncorrecto400() throws Exception {
+        mvc.perform(post("/api/v1/auth/registro")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nombre":"Ana","apellidos":"Pérez","rut":"190110221",
+                                 "correo":"ana@gmail.com","clave":"ana123"}
+                                """))
+                .andExpect(status().isBadRequest());
     }
 }

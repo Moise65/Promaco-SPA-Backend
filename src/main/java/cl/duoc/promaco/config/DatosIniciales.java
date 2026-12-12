@@ -46,6 +46,16 @@ public class DatosIniciales implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        // Bases creadas antes de validar el dígito verificador: corrige el RUN de los usuarios de ejemplo
+        corregirRun("mathias@duoc.cl", "190110222");
+        corregirRun("moise@duoc.cl", "201113334");
+        corregirRun("camilo@duoc.cl", "205556664");
+        corregirRun("cliente@gmail.com", "154447776");
+
+        // Usuario vendedor de ejemplo: se agrega también en bases que ya tenían datos
+        if (categoriaRepository.count() > 0 && !usuarioRepository.existsByCorreoIgnoreCase("vendedor@duoc.cl")) {
+            usuario("Valentina", "Rojas", "182223336", "vendedor@duoc.cl", "vende123", Usuario.ROL_VENDEDOR, "Ñuñoa", "Irarrázaval 2100");
+        }
         if (categoriaRepository.count() > 0) {
             return; // la base ya tiene datos
         }
@@ -82,10 +92,11 @@ public class DatosIniciales implements CommandLineRunner {
                 "Tablero de virutas orientadas para revestimientos, pisos y techumbres.");
 
         // Contraseñas encriptadas con BCrypt
-        usuario("Mathias", "Soto", "19011022K", "mathias@duoc.cl", "admin123", Usuario.ROL_ADMIN, "Santiago", "Av. Libertador 1234");
-        usuario("Moise", "Fonseca", "20111333K", "moise@duoc.cl", "admin123", Usuario.ROL_ADMIN, "Maipú", "Pajaritos 4500");
-        usuario("Camilo", "Godoy", "20555666", "camilo@duoc.cl", "admin123", Usuario.ROL_ADMIN, "Puente Alto", "Concha y Toro 980");
-        Usuario pedro = usuario("Pedro", "Constructor", "15444777", "cliente@gmail.com", "cliente1", Usuario.ROL_CLIENTE, "Cerrillos", "Los Crisantemos 603");
+        usuario("Mathias", "Soto", "190110222", "mathias@duoc.cl", "admin123", Usuario.ROL_ADMIN, "Santiago", "Av. Libertador 1234");
+        usuario("Moise", "Fonseca", "201113334", "moise@duoc.cl", "admin123", Usuario.ROL_ADMIN, "Maipú", "Pajaritos 4500");
+        usuario("Camilo", "Godoy", "205556664", "camilo@duoc.cl", "admin123", Usuario.ROL_ADMIN, "Puente Alto", "Concha y Toro 980");
+        usuario("Valentina", "Rojas", "182223336", "vendedor@duoc.cl", "vende123", Usuario.ROL_VENDEDOR, "Ñuñoa", "Irarrázaval 2100");
+        Usuario pedro = usuario("Pedro", "Constructor", "154447776", "cliente@gmail.com", "cliente1", Usuario.ROL_CLIENTE, "Cerrillos", "Los Crisantemos 603");
 
         // Órdenes de ejemplo para los reportes
         String rm = "Región Metropolitana de Santiago";
@@ -116,6 +127,15 @@ public class DatosIniciales implements CommandLineRunner {
         p.setImagen(imagen);
         p.setDescripcion(descripcion);
         return productoRepository.save(p);
+    }
+
+    private void corregirRun(String correo, String runCorrecto) {
+        usuarioRepository.findByCorreoIgnoreCase(correo)
+                .filter(u -> !runCorrecto.equals(u.getRut()))
+                .ifPresent(u -> {
+                    u.setRut(runCorrecto);
+                    usuarioRepository.save(u);
+                });
     }
 
     private Usuario usuario(String nombre, String apellidos, String rut, String correo, String clave,

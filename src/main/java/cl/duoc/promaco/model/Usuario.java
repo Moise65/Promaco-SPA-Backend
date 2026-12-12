@@ -9,17 +9,23 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import cl.duoc.promaco.validation.RutValido;
+
+import java.time.LocalDate;
 
 // Usuario del sistema. El campo "rol" define qué puede hacer:
-//  - admin:   administra productos, categorías, usuarios, órdenes y reportes
-//  - cliente: compra en la tienda y ve sus propias compras
+//  - admin:    acceso total (productos, categorías, usuarios, órdenes y reportes)
+//  - vendedor: ve la lista y el detalle de productos y de órdenes (solo lectura)
+//  - cliente:  compra en la tienda y ve sus propias compras
 @Entity
 @Table(name = "usuarios")
 public class Usuario {
 
     public static final String ROL_ADMIN = "admin";
+    public static final String ROL_VENDEDOR = "vendedor";
     public static final String ROL_CLIENTE = "cliente";
 
     @Id
@@ -34,7 +40,8 @@ public class Usuario {
     @Size(max = 100)
     private String apellidos;
 
-    @Size(max = 12)
+    @Size(max = 9)
+    @RutValido
     private String rut;
 
     @NotBlank(message = "El correo es obligatorio")
@@ -49,12 +56,19 @@ public class Usuario {
     @Column(nullable = false)
     private String clave;
 
-    @Pattern(regexp = "admin|cliente", message = "El rol debe ser admin o cliente")
+    @Pattern(regexp = "admin|vendedor|cliente", message = "El rol debe ser admin, vendedor o cliente")
     @Column(nullable = false, length = 20)
     private String rol = ROL_CLIENTE;
 
+    // Opcional
+    @Past(message = "La fecha de nacimiento debe ser anterior a hoy")
+    private LocalDate fechaNacimiento;
+
     private String region;
     private String comuna;
+
+    @Size(max = 300, message = "La dirección admite máximo 300 caracteres")
+    @Column(length = 300)
     private String direccion;
 
     public Usuario() {
@@ -84,6 +98,9 @@ public class Usuario {
 
     public String getRol() { return rol; }
     public void setRol(String rol) { this.rol = rol; }
+
+    public LocalDate getFechaNacimiento() { return fechaNacimiento; }
+    public void setFechaNacimiento(LocalDate fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
 
     public String getRegion() { return region; }
     public void setRegion(String region) { this.region = region; }

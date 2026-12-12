@@ -19,7 +19,7 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("API Promaco SpA")
-                        .version("1.0.0")
+                        .version("2.0.0 (api v1)")
                         .description("Tienda de materiales de construcción: productos, categorías, usuarios, "
                                 + "órdenes y reportes. Autenticación con JWT y roles ADMIN / CLIENTE."))
                 .addSecurityItem(new SecurityRequirement().addList(esquema))

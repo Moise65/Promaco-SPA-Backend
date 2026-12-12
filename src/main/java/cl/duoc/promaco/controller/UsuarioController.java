@@ -27,7 +27,7 @@ import java.util.List;
 // CORS: orígenes que pueden llamar a este controller (frontend en Vite y en EC2).
 // Se leen de app.cors.origins → variable CORS_ORIGINS. Para cambiar la IP, se cambia esa variable.
 @CrossOrigin(origins = "${app.cors.origins}")
-@RequestMapping("/api/usuarios")
+@RequestMapping("/api/v1/usuarios")
 @Tag(name = "Usuarios", description = "CRUD de usuarios (solo ADMIN)")
 public class UsuarioController {
 

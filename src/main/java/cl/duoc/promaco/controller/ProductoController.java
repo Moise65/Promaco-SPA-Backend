@@ -24,7 +24,7 @@ import java.util.List;
 // CORS: orígenes que pueden llamar a este controller (frontend en Vite y en EC2).
 // Se leen de app.cors.origins → variable CORS_ORIGINS. Para cambiar la IP, se cambia esa variable.
 @CrossOrigin(origins = "${app.cors.origins}")
-@RequestMapping("/api/productos")
+@RequestMapping("/api/v1/productos")
 @Tag(name = "Productos", description = "CRUD de productos (ver: público; crear/editar/eliminar: ADMIN)")
 public class ProductoController {
 
@@ -34,7 +34,7 @@ public class ProductoController {
         this.productoService = productoService;
     }
 
-    // GET /api/productos  o  GET /api/productos?categoriaId=1
+    // GET /api/v1/productos  o  GET /api/v1/productos?categoriaId=1
     @GetMapping
     @Operation(summary = "Lista los productos (opcional: filtrar por categoría)")
     public List<Producto> listar(@RequestParam(required = false) Long categoriaId) {

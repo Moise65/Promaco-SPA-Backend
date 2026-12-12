@@ -52,6 +52,7 @@ public class UsuarioService {
         usuario.setRegion(datos.region());
         usuario.setComuna(datos.comuna());
         usuario.setDireccion(datos.direccion());
+        usuario.setFechaNacimiento(datos.fechaNacimiento());
         usuario.setRol(Usuario.ROL_CLIENTE);
         return crear(usuario);
     }
@@ -88,6 +89,7 @@ public class UsuarioService {
         existente.setRegion(datos.getRegion());
         existente.setComuna(datos.getComuna());
         existente.setDireccion(datos.getDireccion());
+        existente.setFechaNacimiento(datos.getFechaNacimiento());
         if (datos.getRol() != null) existente.setRol(datos.getRol());
         if (datos.getClave() != null && !datos.getClave().isBlank()) {
             existente.setClave(passwordEncoder.encode(datos.getClave()));

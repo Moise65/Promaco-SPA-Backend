@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 // CORS: orígenes que pueden llamar a este controller (frontend en Vite y en EC2).
 // Se leen de app.cors.origins → variable CORS_ORIGINS. Para cambiar la IP, se cambia esa variable.
 @CrossOrigin(origins = "${app.cors.origins}")
-@RequestMapping("/api/auth")
+@RequestMapping("/api/v1/auth")
 @Tag(name = "Autenticación", description = "Login, registro y renovación del token JWT")
 public class AuthController {
 
